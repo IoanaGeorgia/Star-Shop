@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import TopProducts from "./TopProducts";
+import ParallaxCover from "./ParallaxCover";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -40,11 +41,13 @@ export default function Home() {
 
   return (
     <div className="home">
+            <ParallaxCover />
       <div className="decoration"></div>
 
       <div id="landingPage" className="main landing">
         <div className="hero">
-          <p>Stellar Simulacra</p>
+          <p>Stellar
+            <br></br> Simulacra</p>
           <p className="subtitle">Go beyond horizons</p>
           <div className="landing-decoration"></div>
           <div className="button_wrapper">
@@ -59,11 +62,12 @@ export default function Home() {
 
         <div className="hero-info">
           <div className="info-wrapper card">
-            <div className="number"> 1</div>
-            <div className="divider">
-              <div></div>
+            <div className="top-branch">
+              <span className="number">01</span>
+
             </div>
-            <div>
+
+            <div className="content">
               <p>
                 Trace your place among the cosmos. Every star in our catalog is
                 uniquely registered and charted in the official celestial
@@ -71,21 +75,24 @@ export default function Home() {
                 rights. Claim a timeless piece of the night sky for yourself or
                 someone extraordinary.
               </p>
-              <button
-                className="default-glow"
-                onClick={() => navigate("/catalogue")}
-              >
-                See selection
-              </button>
+              <div className="cta-row">
+                <button
+                  className="default-glow"
+                  onClick={() => navigate("/catalogue")}
+                >
+                  See selection
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="info-wrapper card">
-            <div className="number"> 2</div>
-            <div className="divider">
-              <div></div>
+            <div className="top-branch">
+              <span className="number">02</span>
+
             </div>
-            <div>
+
+            <div className="content">
               <p>
                 For millennia, light has traveled across light-years just to
                 reach your eyes. When you register a star with us, you aren't
@@ -98,11 +105,12 @@ export default function Home() {
           </div>
 
           <div className="info-wrapper card">
-            <div className="number"> 3</div>
-            <div className="divider">
-              <div></div>
+            <div className="top-branch">
+              <span className="number">03</span>
+
             </div>
-            <div>
+
+            <div className="content">
               <p>
                 From circumpolar beacons that never set to brilliant binaries in
                 Ursa Major and Cygnus, explore our curated selection of
@@ -110,21 +118,23 @@ export default function Home() {
                 distance to find the perfect star that resonates with your
                 journey.
               </p>
-              <button
-                className="default-glow"
-                onClick={() => navigate("/catalogue")}
-              >
-                See selection
-              </button>
+              <div className="cta-row">
+                <button
+                  className="default-glow"
+                  onClick={() => navigate("/catalogue")}
+                >
+                  See selection
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         <TopProducts />
 
-        <div id="hero-reasons">
+        <div id="hero-reasons" className="card-big">
           <p className="title">Credentials</p>
-          <div className="reason-wrapper card">
+          <div className="reason-wrapper">
             <div className="text">
               <p className="title">Sustainable Stellar Cataloging</p>
               <p>
@@ -138,7 +148,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="reason-wrapper card">
+          <div className="reason-wrapper">
             <div className="text">
               <p className="title">Certificates Recognized by the ESA</p>
               <p>
@@ -169,22 +179,58 @@ export default function Home() {
             ))}
           </div>
         </div>
+        <div className="contact-area card-big">
+          <p className="title">Contact us</p>
 
-        <div class="contact-area">
-          <div className="contact-texts">
-            <p className="title">Contact us</p>
-
-            <Link to="/contact">Contact page → </Link>
+          <div className="contact-middle-row">
+            <p className="subtitle">
+              Have questions about a star registration, gift delivery, or custom order?
+            </p>
 
             <div className="contact-info">
-              <p>
-                Phone number: <a href="tel:+440744123345">+440744123345</a>
-              </p>
-              <p>
-                Email:{" "}
-                <a href="mailto:star_shop@starhoo.com">star_shop@starhoo.com</a>
-              </p>
+              <a className="contact-item" href="tel:+440744123345" aria-label="Phone number">
+                <svg
+                  className="contact-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <span>+440744123345</span>
+              </a>
+
+              <a
+                className="contact-item"
+                href="mailto:star_shop@starhoo.com"
+                aria-label="Email"
+              >
+                <svg
+                  className="contact-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>star_shop@starhoo.com</span>
+              </a>
             </div>
+          </div>
+
+          <div className="contact-action">
+            <Link to="/contact" className="buttonMirorLink">
+              Contact page
+            </Link>
           </div>
         </div>
       </div>

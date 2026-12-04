@@ -43,7 +43,6 @@ function App() {
      <BrowserRouter>
       <ScrollToTop />
       <Header />
-      <ParralaxCover />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />

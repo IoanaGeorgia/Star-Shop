@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from "react";
+
 const data = [
   { year: 1970, info: "Sold first star" },
   { year: 1972, info: "Registered second buyer" },
@@ -19,59 +20,23 @@ const data = [
 ];
 
 export default function About() {
-  const [infoIndex, setInfoIndex] = useState(null);
-  const [infoInnerIndex, setInfoInnerIndex] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const itemRefs = useRef([]);
 
   useEffect(() => {
     itemRefs.current = itemRefs.current.slice(0, data.length);
   }, []);
 
+  const selectedMilestone =
+    selectedIndex !== null ? data[selectedIndex] : null;
+
   const handleClick = (clickedIndex) => {
-    if (clickedIndex === infoInnerIndex) {
-      setInfoIndex(null);
-      setInfoInnerIndex(null);
-      return;
-    }
-
-    const clickedTop = itemRefs.current[clickedIndex]?.offsetTop;
-
-    let lastInRowIndex = clickedIndex;
-    for (let i = clickedIndex + 1; i < data.length; i++) {
-      if (itemRefs.current[i]?.offsetTop !== clickedTop) break;
-      lastInRowIndex = i;
-    }
-
-    setInfoIndex(lastInRowIndex);
-    setInfoInnerIndex(clickedIndex);
+    setSelectedIndex((prev) => (prev === clickedIndex ? null : clickedIndex));
   };
-
-  const elements = [];
-
-  data.forEach((item, index) => {
-    elements.push(
-      <div
-        key={item.year}
-        className={`year-box ${index === infoInnerIndex ? "active" : ""}`}
-        onClick={() => handleClick(index)}
-        ref={(el) => (itemRefs.current[index] = el)}
-      >
-        {item.year}
-      </div>,
-    );
-
-    if (infoIndex === index) {
-      elements.push(
-        <div key={`info-${item.year}`} className="info-box">
-          {data[infoInnerIndex].info}
-        </div>,
-      );
-    }
-  });
 
   return (
     <div className="about" id="about">
-      <div className="secondary-decoration decoration"></div>
+      <div className="decoration"></div>
 
       <main>
         <div className="about-section">
@@ -79,7 +44,7 @@ export default function About() {
 
           <p className="content">
             We are committed to rendering the most breathtaking celestial
-            phenomena with sub-atomic precision. From ancient red giants to
+            phenomena with atomic precision. From ancient red giants to
             newborn nebulae, we bring the cosmos directly to your domain.
           </p>
           <p className="content">
@@ -89,7 +54,7 @@ export default function About() {
           </p>
         </div>
 
-        <div className="about-section">
+        <div className="about-section card-big">
           <p className="subtitle">Mission</p>
           <p className="content">
             To democratize deep-space exploration by delivering hyper-accurate
@@ -121,78 +86,36 @@ export default function About() {
         </div>
 
         <div className="about-section">
-          <p className="subtitle">Founders</p>
-          <p className="content">
-            These are the people who have build everything that StellSi is
-            today.
-          </p>
-          <div className="content content-founders">
-            <div className="founder">
-              <div
-                className="content"
-                style={{
-                  backgroundImage:
-                    'url("https://plus.unsplash.com/premium_photo-1689530775582-83b8abdb5020?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cmFuZG9tJTIwcGVyc29ufGVufDB8fDB8fHww")',
-                }}
-              ></div>
-              <div className="name">Jon Pierre Lebolis</div>
-            </div>
-
-            <div className="founder">
-              <div
-                className="content"
-                style={{
-                  backgroundImage:
-                    'url("https://community.cisco.com/legacyfs/online/legacy/4/8/6/130684-profile_image_500")',
-                }}
-              ></div>
-              <div className="name">Jane Rivera</div>
-            </div>
-
-            <div className="founder">
-              <div
-                className="content"
-                style={{
-                  backgroundImage:
-                    'url("https://img.freepik.com/premium-photo/close-up-portrait-young-man_1048944-13970423.jpg")',
-                }}
-              ></div>
-              <div className="name">Ilya Ronova</div>
-            </div>
-
-            <div className="founder">
-              <div
-                className="content"
-                style={{
-                  backgroundImage:
-                    'url("https://i.pinimg.com/280x280_RS/42/b7/d1/42b7d16b862537d85b65e32fb25befa4.jpg")',
-                }}
-              ></div>
-              <div className="name">Claudia Goldi</div>
-            </div>
-
-            <div className="founder">
-              <div
-                className="content"
-                style={{
-                  backgroundImage:
-                    'url("https://media.istockphoto.com/id/1643991653/photo/portrait-of-businessman-pride-and-smile-in-modern-office-with-confidence-opportunity-and.jpg?s=612x612&w=0&k=20&c=z4URmBsqEO5HvdnTeesuLGHxBF1WFotHCtcINPdNqw4=")',
-                }}
-              ></div>
-              <div className="name">Hersson Washington</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="about-section">
           <p className="subtitle">History</p>
           <p className="content">
-            Found in 1970, StellSi is one of the oldest and most prestigius star
-            selling company in the universe. See below more about our parcourse
+            Found in 1970, StellSi is one of the oldest and most prestigious star
+            selling companies in the universe. See below more about our journey
             through the years.
           </p>
 
-          <div className="timeline-container">{elements}</div>
+          <div className="timeline-wrapper">
+            <div className="timeline-container">
+              {selectedMilestone && (
+                <div className="info-box card">
+                  <h3>{selectedMilestone.year}</h3>
+                  <p>{selectedMilestone.info}</p>
+                </div>
+              )}
+              {data.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.year}
+                  className={`year-box default-glow ${selectedIndex === index ? "active" : ""}`}
+                  onClick={() => handleClick(index)}
+                  ref={(el) => (itemRefs.current[index] = el)}
+                >
+                  {item.year}
+                </button>
+              ))}
+            </div>
+
+
+          </div>
         </div>
 
         <div className="about-section">
@@ -210,7 +133,7 @@ export default function About() {
             and with complete data provenance.
           </p>
           <p className="content">
-            <a href="https://www.esa.int/" target="_blank">
+            <a href="https://www.esa.int/" target="_blank" rel="noreferrer">
               Visit the ESA website →{" "}
             </a>
           </p>

@@ -37,12 +37,12 @@ const BuyStar = () => {
   const dispatch = useDispatch()
 
   const addItemToCart = () => {
-  if(star){
-    dispatch(addToCart(star))
+    if (star) {
+      dispatch(addToCart(star))
+    }
   }
-}
 
-  const goBack = () =>{
+  const goBack = () => {
     window.scrollTo(0, 0);
     navigate('/catalogue');
   }
@@ -52,7 +52,7 @@ const BuyStar = () => {
       <div id="buy-star-container">
         <p>
           No star data available.{" "}
-          <button onClick={() =>goBack()}>Go back</button>
+          <button onClick={() => goBack()}>Go back</button>
         </p>
       </div>
     );
@@ -62,19 +62,20 @@ const BuyStar = () => {
 
   return (
     <div id="buy-star-container">
-      <div className="secondary-decoration decoration"></div>
-      <div className="buy-wrapper">
-       
-        <p className="title">{star.name}</p>
+  
+      <div className="buy-wrapper card-big">
          <p className="back">
-            <button className="defaultSmallButton" onClick={() =>goBack()}>Go back</button>
-        </p>
+        <button className="default-glow clear" onClick={() => goBack()}>Go back</button>
+      </p>
+
         <div className="star-container-wrapper">
           <div className="star-image">
             <img src={imageSrc} alt={star.name} />
           </div>
 
-          <div className="star-info card">
+          <div className="star-info">
+            <p className="title secondary-title">{star.name}</p>
+
             <p>
               <span>Constellation:</span> {star.constellation}
             </p>
@@ -100,11 +101,12 @@ const BuyStar = () => {
             <p className="price">20000 EE</p>
           </div>
         </div>
+         <div className="buy-btn">
+        <button className="default-glow" onClick={() => addItemToCart()}>Add to cart</button>
+      </div>
       </div>
 
-      <div className="buy-btn">
-        <button className="defaultSmallButton" onClick={()=>addItemToCart()}>Add to cart</button>
-      </div>
+     
 
       <TopProducts />
     </div>

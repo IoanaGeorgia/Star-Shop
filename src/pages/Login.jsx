@@ -121,7 +121,7 @@ export default function Login() {
                     <button onClick={(e) => {
                         e.preventDefault();
                         loginUser();
-                    }} className="defaultSmallButton">Login</button>
+                    }} className="default-glow">Login</button>
 
                     <div className="userAuth">
                         <button onClick={() => navigate("/register")}>No account? Register here</button>

@@ -65,7 +65,7 @@ export default function Catalogue() {
 
       const data = await response.json();
       console.log(data)
-       if (data.data.length === 0) {
+      if (data.data.length === 0) {
         setError(true);
         setStars([])
       } else {
@@ -117,67 +117,87 @@ export default function Catalogue() {
     <div className="catalogue" id="catalogue">
       <div className="decoration"></div>
       <main>
-      <div className="catalogue-wrapper-header">
-        <p className="title secondary-title">
-          Check out our selection of stars
-        </p>
-      </div>
-      <div className="catalogue-wrapper">
-        <ul className="catalogue-cons">
-          <li
-            onClick={() => fetchStars()}
-            className={isSelected === "" ? "defaultSmallButton" : ""}
-          >
-            Top products
-          </li>
-          {constellations.length &&
-            constellations.map((constellation) => (
-              <li
-                onClick={() => getStarsByCons(constellation)}
-                key={constellation}
-                className={
-                  isSelected === constellation ? "defaultSmallButton" : ""
-                }
+        <div className="catalogue-wrapper-header">
+          <p className="title secondary-title">
+            Check out our selection of stars
+          </p>
+        </div>
+        <div className="catalogue-wrapper">
+          <ul className="catalogue-cons">
+            <li>
+              <button
+                type="button"
+                onClick={() => fetchStars()}
+                className={`default-glow clear ${isSelected === "" ? "active" : ""}`}
               >
-                {constellation}
-              </li>
-            ))}
-        </ul>
+                Top products
+              </button>
+            </li>
+            {constellations.length > 0 &&
+              constellations.map((constellation) => (
+                <li key={constellation}>
+                  <button
+                    type="button"
+                    onClick={() => getStarsByCons(constellation)}
+                    className={`default-glow clear ${isSelected === constellation ? "active" : ""}`}
+                  >
+                    {constellation}
+                  </button>
+                </li>
+              ))}
+          </ul>
 
-        <div className="star-area">
-          {isLoading && (
-            <Loading />
-          )}
+          <div className="star-area">
+            {isLoading && (
+              <Loading />
+            )}
 
-          {isError && (
-            <Error />
-          )}
+            {isError && (
+              <Error />
+            )}
 
-          {!isLoading &&
-            stars.map((star, index) => (
-              <div className="star-product-wrapper" key={index}>
-                <div className="star-product-wrapper-inner">
-                  <img
-                    src={getSpectralImage(star.spectral_class)}
-                    alt={star.name}
-                  />
+            {!isLoading &&
+              stars.map((star, index) => (
+                <div className="star-product-wrapper" key={index}>
+                  <div className="star-product-wrapper-inner card">
+                    <img
+                      src={getSpectralImage(star.spectral_class)}
+                      alt={star.name}
+                    />
 
-                  <div className="content">
-                    <p className="title">{star.name}</p>
-                    <li>{star.constellation}</li>
+                    <div className="content">
+                      <p className="title">{star.name}</p>
+                      <li>{star.constellation}</li>
 
-                    <button
-                      className="default-glow"
-                      onClick={() => handleSeeMore(star)}
-                    >
-                      See more
-                    </button>
+                      <button
+                        type="button"
+                        className="default-glow clear"
+                        onClick={() => handleSeeMore(star)}
+                        aria-label={`See more for ${star.name ?? "star"}`}
+                        title="See more"
+                      >
+                        <svg
+                          className="cart-icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="9" cy="21" r="1" />
+                          <circle cx="20" cy="21" r="1" />
+                          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                        </svg>
+                        See more
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+          </div>
         </div>
-      </div>
       </main>
     </div>
   );

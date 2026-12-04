@@ -25,88 +25,118 @@ export default function Header() {
   return (
     <div className="header">
       <div className="logo" onClick={() => navigate("/")}>
-        <img src={logo}></img>
+        <img src={logo} alt="StellSi logo" />
         <span>StellSi</span>
       </div>
 
-
       {!isMobile && (
         <div className="nav-buttons">
-          <button onClick={() => navigate("/about")}>About</button>
-          <button onClick={() => navigate("/contact")}>Contact</button>
-          <button
-            onClick={() => navigate("/catalogue")}
-          >
+          <button className="default-glow clear" onClick={() => navigate("/about")}>
+            About
+          </button>
+          <button className="default-glow clear" onClick={() => navigate("/contact")}>
+            Contact
+          </button>
+          <button className="default-glow clear" onClick={() => navigate("/catalogue")}>
             Catalogue
           </button>
 
-          <button
-            onClick={() => navigate("/cart")}
-            className="headerCart"
-            title="see your cart"
-            aria-label="see your cart"
-          >
-            See cart{itemsInCart > 0 && <span>{itemsInCart}</span>}
-          </button>
+          <div className="cart-btn-wrapper">
+              <button
+                type="button"
+                onClick={() => navigate("/cart")}
+                className="headerCart default-glow clear"
+                title="See your cart"
+                aria-label="see your cart"
+              >
+                See cart
+              </button>
+              {itemsInCart > 0 && <span className="cart-badge">{itemsInCart}</span>}
+            </div>
 
           {user ? (
-            <button onClick={() => navigate("/user")} title="view your profile" aria-label="view your profile" className="user-info">
+            <button
+              onClick={() => navigate("/user")}
+              title="view your profile"
+              aria-label="view your profile"
+              className="user-info default-glow clear"
+            >
               <span>Hi, {formatUsername(user.username)}</span>
             </button>
-          ) : <button
-            onClick={() => navigate("/login")}
-            title="register or login"
-            aria-label="redirect to login page"
-                className="defaultSmallButton"
-          >
-            Login
-          </button>}
+          ) : (
+            <button
+              onClick={() => navigate("/login")}
+              title="register or login"
+              aria-label="redirect to login page"
+              className="default-glow clear"
+            >
+              Login
+            </button>
+          )}
         </div>
       )}
 
-      <button className="mobileToggle" onClick={() => setIsMobile(!isMobile)}>
+      <button
+        className="mobileToggle default-glow clear"
+        onClick={() => setIsMobile(!isMobile)}
+      >
         ≡
       </button>
 
       {isMobile && (
         <div className="mobileWrapper">
-          <button className="close" onClick={() => setIsMobile(!isMobile)}>
+          <button
+            className="close default-glow clear"
+            onClick={() => setIsMobile(!isMobile)}
+          >
             ×
           </button>
           <div className="nav-buttons">
-            <button onClick={() => navigate("/about")}>About</button>
-            <button onClick={() => navigate("/contact")}>Contact</button>
-            <button
-              onClick={() => navigate("/catalogue")}
-            >
+            <button className="default-glow clear clear" onClick={() => navigate("/about")}>
+              About
+            </button>
+            <button className="default-glow clear clear" onClick={() => navigate("/contact")}>
+              Contact
+            </button>
+            <button className="default-glow clear clear" onClick={() => navigate("/catalogue")}>
               Catalogue
             </button>
 
-            <button
-              onClick={() => navigate("/cart")}
-              className="headerCart"
-              title="See your cart"
-              aria-label="see your cart"
-            >
-              See cart {itemsInCart > 0 && <span>{itemsInCart}</span>}
-            </button>
-
+            <div className="cart-btn-wrapper">
+              <button
+                type="button"
+                onClick={() => navigate("/cart")}
+                className="headerCart default-glow clear"
+                title="See your cart"
+                aria-label="see your cart"
+              >
+                See cart
+              </button>
+              {itemsInCart > 0 && <span className="cart-badge">{itemsInCart}</span>}
+            </div>
 
             {user ? (
-              <button onClick={() => navigate("/user")} title="view your profile" aria-label="view your profile" className="user-info">
+              <button
+                onClick={() => navigate("/user")}
+                title="view your profile"
+                aria-label="view your profile"
+                className="user-info default-glow clear"
+              >
                 <span>See your account</span>
               </button>
-            ) : <button
-              onClick={() => navigate("/login")}
-              title="register or login"
-              aria-label="redirect to login page"
-                            className="defaultSmallButton"
-            >
-              Login or register
-            </button>}
+            ) : (
+              <button
+                onClick={() => navigate("/login")}
+                title="register or login"
+                aria-label="redirect to login page"
+                className="default-glow clear"
+              >
+                Login or register
+              </button>
+            )}
 
             <div className="logo" onClick={() => navigate("/")}>
-              <img src={logo}></img>
+              <img src={logo} alt="StellSi logo" />
               <span>StellSi</span>
             </div>
           </div>

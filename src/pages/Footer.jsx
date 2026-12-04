@@ -8,9 +8,12 @@ export default function Footer() {
   return (
     <footer>
       <div className="logo" onClick={() => navigate("/")}>
-          <img src={logo}></img><span>StellSi</span>
+        <img src={logo}></img><span>StellSi</span>
       </div>
-        <p>All rights reserved</p>
+      <p>
+        created by{" "}
+        <a href="https://github.com/IoanaGeorgia">Pascu Ioana</a>
+      </p>
     </footer>
   );
 }

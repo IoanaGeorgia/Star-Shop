@@ -7,37 +7,59 @@ import classG from "../assets/AST_SC_G.png";
 import classK from "../assets/AST_SC_K.png";
 import classM from "../assets/AST_SC_M.png";
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart, removeFromCart, deleteItemFromCart, emptyCart } from "../slices/cart";
+import {
+  addToCart,
+  removeFromCart,
+  deleteItemFromCart,
+  emptyCart,
+} from "../slices/cart";
 import { useNavigate } from "react-router-dom";
 import Loading from "./Loading";
 import Error from "./Error";
 import TopProducts from "./TopProducts";
 
-export default function Cart() {
+const CITIES_DATA = [
+  { city: "Aethelgard", zip: "AE-101" },
+  { city: "Oakhaven", zip: "OK-302" },
+  { city: "Valeria Prime", zip: "VP-909" },
+  { city: "Verdant Reach", zip: "VR-404" },
+  { city: "Silverpeak", zip: "SP-707" },
+  { city: "Emberfall", zip: "EF-505" },
+  { city: "Lunaria", zip: "LN-808" },
+];
 
+export default function Cart() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const cartItems = useSelector((state) => state.cart.items);
   const user = useSelector((state) => state.auth.user);
 
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [totalToPay, setTotalToPay] = useState(0)
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [totalToPay, setTotalToPay] = useState(0);
   const [voucher, setVoucher] = useState({
     name: "",
     value: "",
-    id:"",
+    id: "",
     loading: false,
     error: false,
-    success: false
-  })
+    success: false,
+  });
 
-  const [voucherAdded, setVoucherAdded] = useState(false)
+  const [voucherAdded, setVoucherAdded] = useState(false);
+
+  const totalSum = () => {
+    const temp = cartItems.reduce(
+      (acc, item) => acc + (item.count ?? 1) * 20000,
+      0
+    );
+    setTotalToPay(temp);
+  };
 
   useEffect(() => {
     localStorage.setItem("cart_items", JSON.stringify(cartItems));
-    totalSum()
+    totalSum();
   }, [cartItems]);
 
   const imageBySpectral = {
@@ -49,16 +71,6 @@ export default function Cart() {
     K: classK,
     M: classM,
   };
-
-  const CITIES_DATA = [
-    { city: "Aethelgard", zip: "AE-101" },
-    { city: "Oakhaven", zip: "OK-302" },
-    { city: "Valeria Prime", zip: "VP-909" },
-    { city: "Verdant Reach", zip: "VR-404" },
-    { city: "Silverpeak", zip: "SP-707" },
-    { city: "Emberfall", zip: "EF-505" },
-    { city: "Lunaria", zip: "LN-808" },
-  ];
 
   const getSpectralImage = (spectralClass) => {
     const spectralType = spectralClass?.charAt(0);
@@ -81,8 +93,7 @@ export default function Cart() {
   const [errors, setErrors] = useState({});
 
   const validateForm = () => {
-    let newErrors = {};
-
+    const newErrors = {};
 
     if (!formData.fullName.trim()) {
       newErrors.fullName = "full name is required";
@@ -117,7 +128,7 @@ export default function Cart() {
     }
 
     if (!user) {
-      newErrors.user = "You have to login or create an account to buy this item!"
+      newErrors.user = "You have to login or create an account to buy this item!";
     }
 
     setErrors(newErrors);
@@ -143,7 +154,7 @@ export default function Cart() {
       return;
     }
 
-    let newErrors = {};
+    const newErrors = {};
 
     const orderData = {
       userId: user.id,
@@ -156,7 +167,7 @@ export default function Cart() {
         city: formData.city,
         zip: formData.zip,
       },
-      "items": cartItems.map((item) => ({
+      items: cartItems.map((item) => ({
         price: 20000,
         quantity: item.count ?? 1,
         starDetails: {
@@ -167,29 +178,29 @@ export default function Cart() {
           apparent_magnitude: item.apparent_magnitude,
           absolute_magnitude: item.absolute_magnitude,
           distance_light_year: item.distance_light_year,
-          spectral_class: item.spectral_class
-        }
+          spectral_class: item.spectral_class,
+        },
       })),
       shippingAddress: formData.differentShipping
         ? {
-          fullName: formData.shippingFullName,
-          address: formData.shippingAddress,
-          city: formData.shippingCity,
-          zip: formData.shippingZip,
-        }
+            fullName: formData.shippingFullName,
+            address: formData.shippingAddress,
+            city: formData.shippingCity,
+            zip: formData.shippingZip,
+          }
         : {
-          fullName: formData.fullName,
-          address: formData.address,
-          city: formData.city,
-          zip: formData.zip,
-        },
+            fullName: formData.fullName,
+            address: formData.address,
+            city: formData.city,
+            zip: formData.zip,
+          },
     };
 
     setLoading(true);
-    const response = await fetch(`/api/order`, {
-      method: 'POST',
+    const response = await fetch("/api/order", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(orderData),
     });
@@ -197,7 +208,7 @@ export default function Cart() {
     if (!response.ok) {
       newErrors.form = "There was an error placing your order. Please try again.";
       setErrors((prev) => ({ ...prev, ...newErrors }));
-      setLoading(false)
+      setLoading(false);
       return;
     }
 
@@ -205,11 +216,12 @@ export default function Cart() {
     if (data.error) {
       newErrors.form = "A server error has occured.";
       setErrors((prev) => ({ ...prev, ...newErrors }));
-      setLoading(false)
+      setLoading(false);
+      return;
     }
 
     setSuccess(true);
-    setLoading(false)
+    setLoading(false);
     dispatch(emptyCart());
   };
 
@@ -234,333 +246,458 @@ export default function Cart() {
     }
   };
 
-  const totalSum = () => {
-    let temp = cartItems.reduce((acc, item) => acc + item.count * 20000, 0);
-    setTotalToPay(temp)
-  }
-
   const calculateVoucher = async () => {
-    setVoucher((prev) => ({ ...prev, error: "" }))
-    if (!voucher || (voucher && voucher.length >= 9 && voucher.length <= 4)) {
-      setVoucher((prev) => ({ ...prev, error: true }))
-      return
+    setVoucher((prev) => ({ ...prev, error: "" }));
+    const code = voucher.name.trim();
+    if (!code || code.length < 4 || code.length > 9) {
+      setVoucher((prev) => ({ ...prev, error: "Invalid voucher code" }));
+      return;
     }
-    setVoucher((prev) => ({ ...prev, loading: true }))
+    setVoucher((prev) => ({ ...prev, loading: true }));
     try {
-      const response = await fetch('/api/order/voucher', {
+      const response = await fetch("/api/order/voucher", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({ voucherCode: voucher.name })
-      })
+        body: JSON.stringify({ voucherCode: code }),
+      });
 
       if (!response.ok) {
-        setVoucher((prev) => ({ ...prev, error: "Invalid voucher code", loading: false }))
-        return
+        setVoucher((prev) => ({
+          ...prev,
+          error: "Invalid voucher code",
+          loading: false,
+        }));
+        return;
       }
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (data.error) {
         if (data.code) {
           if (data.code === "VOUCHER_EXPIRED") {
-            setVoucher((prev) => ({ ...prev, error: "This voucher code has already expired", loading: false }))
-            return
+            setVoucher((prev) => ({
+              ...prev,
+              error: "This voucher code has already expired",
+              loading: false,
+            }));
+            return;
           }
           if (data.code === "NO_VOUCHER") {
-            setVoucher((prev) => ({ ...prev, error: "Voucher code doesn't exist", loading: false }))
-            return
+            setVoucher((prev) => ({
+              ...prev,
+              error: "Voucher code doesn't exist",
+              loading: false,
+            }));
+            return;
           }
-          setVoucher((prev) => ({ ...prev, error: "Invalid voucher code", loading: false }))
-          return
+          setVoucher((prev) => ({
+            ...prev,
+            error: "Invalid voucher code",
+            loading: false,
+          }));
+          return;
         }
       }
 
-      setVoucherAdded(true)
+      setVoucherAdded(true);
 
-      let tempString = ""
+      let tempString = "";
       let temp;
 
       if (data.data.percent) {
-        temp = totalToPay - ((totalToPay * data.data.sum) / 100)
-        tempString = data.data.sum + "%"
+        temp = totalToPay - (totalToPay * data.data.sum) / 100;
+        tempString = data.data.sum + "%";
+      } else {
+        temp = totalToPay - data.data.sum;
+        tempString = data.data.sum + "EE";
       }
-      else {
-        temp = totalToPay - data.data.sum
-        tempString = data.data.sum + "EE"
-      }
 
-      setTotalToPay(temp)
-      setVoucher((prev) => ({ ...prev, name: data.data.code, value: tempString, loading: false, success: true, id:data.data.id }))
-
-
+      setTotalToPay(temp);
+      setVoucher((prev) => ({
+        ...prev,
+        name: data.data.code,
+        value: tempString,
+        loading: false,
+        success: true,
+        id: data.data.id,
+      }));
     } catch (error) {
-      setVoucher((prev) => ({ ...prev, error: true, loading: false }))
+      setVoucher((prev) => ({ ...prev, error: true, loading: false }));
     }
-
-  }
+  };
 
   const removeVoucher = () => {
-    totalSum()
-    setVoucherAdded(false)
+    totalSum();
+    setVoucherAdded(false);
     setVoucher({
       name: "",
       value: "",
-      id:"",
+      id: "",
       loading: false,
       error: false,
-      success: false
-    })
-  }
+      success: false,
+    });
+  };
 
   return (
     <div className="cart">
-      <div className="decoration secondary-decoration"></div>
-
       <div className="cart-wrapper">
-        <p className="title">Your cart</p>
+        <div className="catalogue-wrapper-header">
+          <p className="title secondary-title">Your cart</p>
+        </div>
 
-        {loading ? <Loading />
-          : <>{errors.form ? <Error /> :
-            <div className="cart-inner-wrapper">
-              <div className="item-area">
-
-                {!user && <div className="userAuth">
-                  <button onClick={() => navigate("/login")}>Log in</button>
-                  or
-                  <button onClick={() => navigate("/register")}>Register</button>
-                </div>}
-                <div className="cart-items">
-                  {cartItems.length ? (<>
-                    {cartItems.map((star, index) => (
-                      <div className="card" key={star.id || star.name || index}>
-                        <div>
-                          <img
-                            src={getSpectralImage(star.spectral_class)}
-                            alt={star.name || "Star"}
-                          />
-                          <span>{star.name}</span>
-                        </div>
-                        <div className="actions">
-                          <div className="changeCount">
-                            <button onClick={() => dispatch(addToCart(star))}>
-                              +
-                            </button>
-                            <div>{star.count ?? 1}</div>
-                            <button onClick={() => dispatch(removeFromCart(star))}>
-                              -
-                            </button>
-                          </div>
-
+        {loading ? (
+          <Loading />
+        ) : (
+          <>
+            {errors.form ? (
+              <Error />
+            ) : (
+              <div className="cart-inner-wrapper card-big">
+                {cartItems.length === 0 ? (
+                  <div className="cart-empty-state">
+                    {!success && (
+                      <div className="error no-items">No items in cart</div>
+                    )}
+                    {success && (
+                      <p className="success-order">
+                        Order successfully registered
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="item-area">
+                      {!user && (
+                        <div className="userAuth">
                           <button
-                            className="delete"
-                            onClick={() => dispatch(deleteItemFromCart(star))}
+                            type="button"
+                            onClick={() => navigate("/login")}
                           >
-                            ×
+                            Log in
+                          </button>
+                          or
+                          <button
+                            type="button"
+                            onClick={() => navigate("/register")}
+                          >
+                            Register
                           </button>
                         </div>
-                      </div>
-                    ))
-                    }
-                    <div className="cart-info">
-                      <p><span>Total to pay:</span> {totalToPay}EE</p>
-                      <div className="voucher-area">
-                        <p>Have a voucher?</p>
-                        <input type="text" value={voucher.name} onChange={(e) => setVoucher((prev) => ({ ...prev, name: e.target.value }))}
-                          placeholder="Add your voucher here!"></input>
-                        <button className="defaultSmallButton" onClick={() => calculateVoucher()} disabled={voucherAdded}>Use voucher</button>
-                        {voucher.error && <p className="error">{voucher.error}</p>}
-                        {voucher.loading && <p>Loading voucher</p>}
-                        {voucher.success && <p>Your -{voucher.value} voucher was successfully registered!</p>}
-                        {voucherAdded && <div>
-                          <p>Your voucher code:{voucher.name}</p>
-                          <button className="defaultSmallButton removeVoucher" onClick={() => removeVoucher()}>remove voucher</button>
+                      )}
+                      <div className="cart-items">
+                        {cartItems.map((star, index) => (
+                          <div
+                            className="card"
+                            key={star.id || star.name || index}
+                          >
+                            <div>
+                              <img
+                                src={getSpectralImage(star.spectral_class)}
+                                alt={star.name || "Star"}
+                              />
+                              <span>{star.name}</span>
+                            </div>
+                            <div className="actions">
+                              <div className="changeCount">
+                                <button
+                                  type="button"
+                                  className="default-glow clear"
+                                  onClick={() => dispatch(addToCart(star))}
+                                >
+                                  +
+                                </button>
+                                <div>{star.count ?? 1}</div>
+                                <button
+                                  type="button"
+                                  className="default-glow clear"
+                                  onClick={() => dispatch(removeFromCart(star))}
+                                >
+                                  -
+                                </button>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="delete"
+                                onClick={() => dispatch(deleteItemFromCart(star))}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                        <div className="cart-info">
+                          <p>
+                            <span>Total to pay:</span> {totalToPay}EE
+                          </p>
+                          <div className="voucher-area">
+                            <p>Have a voucher?</p>
+                            <input
+                              type="text"
+                              value={voucher.name}
+                              onChange={(e) =>
+                                setVoucher((prev) => ({
+                                  ...prev,
+                                  name: e.target.value,
+                                }))
+                              }
+                              placeholder="Add your voucher here!"
+                            />
+                            <button
+                              type="button"
+                              className="default-glow"
+                              onClick={() => calculateVoucher()}
+                              disabled={voucherAdded}
+                            >
+                              Use voucher
+                            </button>
+                            {voucher.error && (
+                              <p className="error">{voucher.error}</p>
+                            )}
+                            {voucher.loading && <p>Loading voucher</p>}
+                            {voucher.success && (
+                              <p>
+                                Your -{voucher.value} voucher was successfully
+                                registered!
+                              </p>
+                            )}
+                            {voucherAdded && (
+                              <div>
+                                <p>Your voucher code:{voucher.name}</p>
+                                <button
+                                  type="button"
+                                  className="defaultSmallButton removeVoucher"
+                                  onClick={() => removeVoucher()}
+                                >
+                                  remove voucher
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        }
                       </div>
                     </div>
-                  </>
 
-                  ) : (<>
-                    {!success && <div className="error no-items">No items in cart</div>}
-                    {success && <p>Order successfully registered</p>}
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {cartItems.length > 0 && <div className="payment-area">
-                <p className="subtitle">Order details</p>
-                <form onSubmit={handleSubmit} className="checkout-form" noValidate>
-                  <p>Billing Information</p>
-
-                  <div>
-                    <label htmlFor="fullName">Full name</label>
-                    <input
-                      type="text"
-                      id="fullName"
-                      name="fullName"
-                      value={formData.fullName}
-                      onChange={handleChange}
-                    />
-                    {errors.fullName && <p className="error">{errors.fullName}</p>}
-                  </div>
-
-                  <div>
-                    <label htmlFor="email">Email</label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
-                    {errors.email && <p className="error">{errors.email}</p>}
-                  </div>
-
-                  <div>
-                    <label htmlFor="address">Billing Address</label>
-                    <input
-                      type="text"
-                      id="address"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleChange}
-                    />
-                    {errors.address && <p className="error">{errors.address}</p>}
-                  </div>
-
-                  <datalist id="city-list">
-                    {CITIES_DATA.map((item) => (
-                      <option key={item.city} value={item.city}>
-                        {item.zip}
-                      </option>
-                    ))}
-                  </datalist>
-
-                  <div>
-                    <label htmlFor="city">City</label>
-                    <input
-                      type="text"
-                      id="city"
-                      name="city"
-                      list="city-list"
-                      value={formData.city}
-                      onChange={(e) => handleCityChange(e, false)}
-                      placeholder="Type to search cities..."
-                    />
-                    {errors.city && <p className="error">{errors.city}</p>}
-                  </div>
-
-                  <div>
-                    <label htmlFor="zip">ZIP Code</label>
-                    <input
-                      type="text"
-                      id="zip"
-                      name="zip"
-                      value={formData.zip}
-                      onChange={handleChange}
-                    />
-                    {errors.zip && <p className="error">{errors.zip}</p>}
-                  </div>
-
-
-                  <div className="checkbox-field">
-                    <label className="custom-checkbox">
-                      <input
-                        type="checkbox"
-                        name="differentShipping"
-                        checked={formData.differentShipping}
-                        onChange={handleChange}
-                      />
-                      <span className="checkmark"></span>
-                      Ship to a different address
-                    </label>
-                  </div>
-
-                  {formData.differentShipping && (
-                    <div className="shipping-section">
-                      <p>Shipping Information</p>
-
-                      <div>
-                        <label htmlFor="shippingFullName">Recipient Name</label>
-                        <input
-                          type="text"
-                          id="shippingFullName"
-                          name="shippingFullName"
-                          value={formData.shippingFullName}
-                          onChange={handleChange}
-                        />
-                        {errors.shippingFullName && (
-                          <p className="error">{errors.shippingFullName}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label htmlFor="shippingAddress">Shipping Address</label>
-                        <input
-                          type="text"
-                          id="shippingAddress"
-                          name="shippingAddress"
-                          value={formData.shippingAddress}
-                          onChange={handleChange}
-                        />
-                        {errors.shippingAddress && (
-                          <p className="error">{errors.shippingAddress}</p>
-                        )}
-                      </div>
-
-                      <div className="form-row">
-
+                    <div className="payment-area">
+                      <p className="subtitle">Order details</p>
+                      <form
+                        onSubmit={handleSubmit}
+                        className="checkout-form"
+                        noValidate
+                      >
+                        <p>Billing Information</p>
 
                         <div>
-                          <label htmlFor="shippingCity">City</label>
+                          <label htmlFor="fullName">Full name</label>
                           <input
                             type="text"
-                            id="shippingCity"
-                            name="shippingCity"
+                            id="fullName"
+                            name="fullName"
+                            value={formData.fullName}
+                            onChange={handleChange}
+                            placeholder="Enter your full name"
+                          />
+                          {errors.fullName && (
+                            <p className="error">{errors.fullName}</p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label htmlFor="email">Email</label>
+                          <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="name@example.com"
+                          />
+                          {errors.email && (
+                            <p className="error">{errors.email}</p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label htmlFor="address">Billing Address</label>
+                          <input
+                            type="text"
+                            id="address"
+                            name="address"
+                            value={formData.address}
+                            onChange={handleChange}
+                            placeholder="Street, number, sector"
+                          />
+                          {errors.address && (
+                            <p className="error">{errors.address}</p>
+                          )}
+                        </div>
+
+                        <datalist id="city-list">
+                          {CITIES_DATA.map((item) => (
+                            <option key={item.city} value={item.city}>
+                              {item.zip}
+                            </option>
+                          ))}
+                        </datalist>
+
+                        <div>
+                          <label htmlFor="city">City</label>
+                          <input
+                            type="text"
+                            id="city"
+                            name="city"
                             list="city-list"
-                            value={formData.shippingCity}
-                            onChange={(e) => handleCityChange(e, true)}
+                            value={formData.city}
+                            onChange={(e) => handleCityChange(e, false)}
                             placeholder="Type to search cities..."
                           />
-                          {errors.shippingCity && <p className="error">{errors.shippingCity}</p>}
+                          {errors.city && (
+                            <p className="error">{errors.city}</p>
+                          )}
                         </div>
 
                         <div>
-                          <label htmlFor="shippingZip">ZIP Code</label>
+                          <label htmlFor="zip">ZIP Code</label>
                           <input
                             type="text"
-                            id="shippingZip"
-                            name="shippingZip"
-                            value={formData.shippingZip}
+                            id="zip"
+                            name="zip"
+                            value={formData.zip}
                             onChange={handleChange}
+                            placeholder="e.g. EF-505"
                           />
-                          {errors.shippingZip && <p className="error">{errors.shippingZip}</p>}
+                          {errors.zip && <p className="error">{errors.zip}</p>}
                         </div>
 
+                        <div className="checkbox-field">
+                          <label className="custom-checkbox">
+                            <input
+                              type="checkbox"
+                              name="differentShipping"
+                              checked={formData.differentShipping}
+                              onChange={handleChange}
+                            />
+                            <span className="checkmark"></span>
+                            Ship to a different address
+                          </label>
+                        </div>
 
-                      </div>
+                        {formData.differentShipping && (
+                          <div className="shipping-section">
+                            <p>Shipping Information</p>
+
+                            <div>
+                              <label htmlFor="shippingFullName">
+                                Recipient Name
+                              </label>
+                              <input
+                                type="text"
+                                id="shippingFullName"
+                                name="shippingFullName"
+                                value={formData.shippingFullName}
+                                onChange={handleChange}
+                                placeholder="Recipient full name"
+                              />
+                              {errors.shippingFullName && (
+                                <p className="error">
+                                  {errors.shippingFullName}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label htmlFor="shippingAddress">
+                                Shipping Address
+                              </label>
+                              <input
+                                type="text"
+                                id="shippingAddress"
+                                name="shippingAddress"
+                                value={formData.shippingAddress}
+                                onChange={handleChange}
+                                placeholder="Shipping street and number"
+                              />
+                              {errors.shippingAddress && (
+                                <p className="error">
+                                  {errors.shippingAddress}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="form-row">
+                              <div>
+                                <label htmlFor="shippingCity">City</label>
+                                <input
+                                  type="text"
+                                  id="shippingCity"
+                                  name="shippingCity"
+                                  list="city-list"
+                                  value={formData.shippingCity}
+                                  onChange={(e) => handleCityChange(e, true)}
+                                  placeholder="Type to search cities..."
+                                />
+                                {errors.shippingCity && (
+                                  <p className="error">
+                                    {errors.shippingCity}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div>
+                                <label htmlFor="shippingZip">ZIP Code</label>
+                                <input
+                                  type="text"
+                                  id="shippingZip"
+                                  name="shippingZip"
+                                  value={formData.shippingZip}
+                                  onChange={handleChange}
+                                  placeholder="e.g. EF-505"
+                                />
+                                {errors.shippingZip && (
+                                  <p className="error">{errors.shippingZip}</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <button type="submit" className="default-glow">
+                          Place Order
+                        </button>
+
+                        {errors.user && (
+                          <p className="error">{errors.user}</p>
+                        )}
+
+                        {!user && (
+                          <div className="userAuth">
+                            <button
+                              type="button"
+                              onClick={() => navigate("/login")}
+                            >
+                              Log in
+                            </button>
+                            or
+                            <button
+                              type="button"
+                              onClick={() => navigate("/register")}
+                            >
+                              Register
+                            </button>
+                          </div>
+                        )}
+                      </form>
                     </div>
-                  )}
-
-                  <button type="submit" className="defaultSmallButton">Place Order</button>
-
-                  {errors.user && <p className="error">{errors.user}</p>}
-
-                  {!user && <div className="userAuth">
-                    <button onClick={() => navigate("/login")}>Log in</button>
-                    or
-                    <button onClick={() => navigate("/register")}>Register</button>
-                  </div>}
-                </form>
-              </div>}
-
-            </div>} </>
-        }
-
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
       </div>
       <TopProducts />
     </div>
