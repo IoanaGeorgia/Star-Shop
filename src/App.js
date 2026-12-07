@@ -8,7 +8,6 @@ import Contact from "./pages/Contact";
 import Footer from "./pages/Footer";
 import Cart from "./pages/Cart";
 import ScrollToTop from "./pages/ScrollTotop";
-import ParralaxCover from "./pages/ParallaxCover";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import GuestRoute from "./pages/GuestRoute";

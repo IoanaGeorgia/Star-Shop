@@ -7,8 +7,8 @@ import { store } from "./store";
 import { Provider } from "react-redux";
 
 
-const API_URL = process.env.REACT_APP_API_URL || "https://stellsi-backend.onrender.com";
-// const API_URL = "http://localhost:3000"
+// const API_URL = process.env.REACT_APP_API_URL || "https://stellsi-backend.onrender.com";
+const API_URL = "http://localhost:3000"
 
 const originalFetch = window.fetch;
 window.fetch = async (resource, config = {}) => {

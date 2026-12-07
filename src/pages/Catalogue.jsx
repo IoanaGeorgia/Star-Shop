@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import classO from "../assets/AST_SC_O.png";
 import classA from "../assets/AST_SC_A.png";
 import classB from "../assets/AST_SC_B.png";
@@ -50,6 +50,17 @@ export default function Catalogue() {
     const spectralType = spectralClass?.charAt(0);
     return imageBySpectral[spectralType] || classO;
   };
+
+  const sliderRef = useRef(null);
+
+const scrollSlider = (direction) => {
+  if (!sliderRef.current) return;
+  const scrollAmount = 250; 
+  sliderRef.current.scrollBy({
+    left: direction === "left" ? -scrollAmount : scrollAmount,
+    behavior: "smooth",
+  });
+};
 
   async function getStarsByCons(constellation) {
     setLoading(true);
@@ -123,29 +134,55 @@ export default function Catalogue() {
           </p>
         </div>
         <div className="catalogue-wrapper">
-          <ul className="catalogue-cons">
-            <li>
-              <button
-                type="button"
-                onClick={() => fetchStars()}
-                className={`default-glow clear ${isSelected === "" ? "active" : ""}`}
-              >
-                Top products
-              </button>
-            </li>
-            {constellations.length > 0 &&
-              constellations.map((constellation) => (
-                <li key={constellation}>
-                  <button
-                    type="button"
-                    onClick={() => getStarsByCons(constellation)}
-                    className={`default-glow clear ${isSelected === constellation ? "active" : ""}`}
-                  >
-                    {constellation}
-                  </button>
-                </li>
-              ))}
-          </ul>
+<div className="catalogue-filter-section">
+
+  <div className="all-products-wrapper">
+    <button
+      type="button"
+      onClick={() => fetchStars()}
+      className={`default-glow clear ${isSelected === "" ? "active" : ""}`}
+    >
+      All products
+    </button>
+  </div>
+
+
+  {constellations.length > 0 && (
+    <div className="constellations-slider-wrapper">
+      <button
+        type="button"
+        className="slider-arrow left"
+        onClick={() => scrollSlider("left")}
+        aria-label="Scroll left"
+      >
+        ‹
+      </button>
+
+      <ul className="catalogue-cons" ref={sliderRef}>
+        {constellations.map((constellation) => (
+          <li key={constellation}>
+            <button
+              type="button"
+              onClick={() => getStarsByCons(constellation)}
+              className={`default-glow clear ${isSelected === constellation ? "active" : ""}`}
+            >
+              {constellation}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <button
+        type="button"
+        className="slider-arrow right"
+        onClick={() => scrollSlider("right")}
+        aria-label="Scroll right"
+      >
+        ›
+      </button>
+    </div>
+  )}
+</div>
 
           <div className="star-area">
             {isLoading && (

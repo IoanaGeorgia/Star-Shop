@@ -77,7 +77,7 @@ export default function Header() {
       )}
 
       <button
-        className="mobileToggle default-glow clear"
+        className="mobileToggle clear"
         onClick={() => setIsMobile(!isMobile)}
       >
         ≡

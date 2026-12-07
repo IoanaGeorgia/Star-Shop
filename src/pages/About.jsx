@@ -27,11 +27,10 @@ export default function About() {
     itemRefs.current = itemRefs.current.slice(0, data.length);
   }, []);
 
-  const selectedMilestone =
-    selectedIndex !== null ? data[selectedIndex] : null;
+  const selectedMilestone = data[selectedIndex];
 
   const handleClick = (clickedIndex) => {
-    setSelectedIndex((prev) => (prev === clickedIndex ? null : clickedIndex));
+    setSelectedIndex(clickedIndex);
   };
 
   return (
@@ -95,12 +94,10 @@ export default function About() {
 
           <div className="timeline-wrapper">
             <div className="timeline-container">
-              {selectedMilestone && (
-                <div className="info-box card">
-                  <h3>{selectedMilestone.year}</h3>
-                  <p>{selectedMilestone.info}</p>
-                </div>
-              )}
+              <div className="info-box card">
+                <h3>{selectedMilestone.year}</h3>
+                <p>{selectedMilestone.info}</p>
+              </div>
               {data.map((item, index) => (
                 <button
                   type="button"
@@ -113,8 +110,6 @@ export default function About() {
                 </button>
               ))}
             </div>
-
-
           </div>
         </div>
 
