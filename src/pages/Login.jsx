@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {login} from "../slices/auth";
 import { useDispatch } from "react-redux";
+import Loading from "./Loading";
 
 export default function Login() {
 
@@ -116,7 +117,7 @@ export default function Login() {
                     </div>
 
                     {errors.call && <p className="error">{errors.call}</p>}
-                    {isLoading && <p className="center">Loading...</p>}
+                    {isLoading && <p className="center"><div style={{marginTop:'50px'}}><Loading size="sm" /></div></p>}
 
                     <button onClick={(e) => {
                         e.preventDefault();
@@ -124,7 +125,7 @@ export default function Login() {
                     }} className="default-glow">Login</button>
 
                     <div className="userAuth">
-                        <button onClick={() => navigate("/register")}>No account? Register here</button>
+                        <button type="button" onClick={() => navigate("/register")}>No account? Register here</button>
                     </div>
                 </form>
                 )}

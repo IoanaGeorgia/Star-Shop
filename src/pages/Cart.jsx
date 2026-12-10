@@ -202,6 +202,7 @@ export default function Cart() {
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
       body: JSON.stringify(orderData),
     });
 
@@ -458,7 +459,7 @@ export default function Cart() {
                             {voucher.error && (
                               <p className="error">{voucher.error}</p>
                             )}
-                            {voucher.loading && <p>Loading voucher</p>}
+                            {voucher.loading && <Loading size="sm" />}
                             {voucher.success && (
                               <p>
                                 Your -{voucher.value} voucher was successfully
@@ -466,11 +467,11 @@ export default function Cart() {
                               </p>
                             )}
                             {voucherAdded && (
-                              <div>
+                              <div className="delete-voucher-remove">
                                 <p>Your voucher code:{voucher.name}</p>
                                 <button
                                   type="button"
-                                  className="defaultSmallButton removeVoucher"
+                                  className="default-glow removeVoucher"
                                   onClick={() => removeVoucher()}
                                 >
                                   remove voucher

@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import {login} from "../slices/auth";
+import { login } from "../slices/auth";
+import Loading from "./Loading";
 
 export default function Register() {
-
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
     const [isSuccess, setIsSuccess] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showRetypePassword, setShowRetypePassword] = useState(false);
 
     const [dataValues, setDataValues] = useState({
         username: "",
@@ -72,7 +74,7 @@ export default function Register() {
         const hasErrors = Object.values(newErrors).some((arr) => arr.length > 0);
 
         if (!hasErrors) {
-            setIsLoading(true)
+            setIsLoading(true);
 
             const dataToSend = {
                 username: dataValues.username.trim(),
@@ -80,41 +82,42 @@ export default function Register() {
                 password: dataValues.password.trim(),
                 termsAccepted: dataValues.termsAccepted
             };
+
             try {
                 const response = await fetch("/api/auth/register", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
+                    credentials: "include",
                     body: JSON.stringify(dataToSend)
                 });
                 const data = await response.json();
 
                 if (!response.ok) {
                     setErrors((prevErrors) => ({
-                    ...prevErrors,
-                    call: ["Registration failed. Please try again"]
-                }));
-                setIsLoading(false);
-                return
+                        ...prevErrors,
+                        call: ["Registration failed. Please try again"]
+                    }));
+                    setIsLoading(false);
+                    return;
                 }
+
                 console.log("Register successful:", data);
                 dispatch(login(data.data));
                 setIsLoading(false);
                 setIsSuccess(true);
-
             } catch (error) {
                 setErrors((prevErrors) => ({
                     ...prevErrors,
                     call: ["An error occurred during registration. Please try again."]
                 }));
-                setIsLoading(false)
+                setIsLoading(false);
             }
         }
     }
 
     return (
-
         <div className="side register">
             <div className="secondary-decoration decoration"></div>
             <div className="side-wrapper">
@@ -124,10 +127,20 @@ export default function Register() {
                         <p>Registration successful!</p>
                     </div>
                 ) : (
-                    <form>
+                    <form onSubmit={(e) => e.preventDefault()}>
                         <div>
                             <label htmlFor="username">Username</label>
-                            <input type="text" id="username" name="username" value={dataValues.username} onChange={(e) => setDataValues({ ...dataValues, username: e.target.value })} placeholder="Enter your username" required />
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                value={dataValues.username}
+                                onChange={(e) =>
+                                    setDataValues({ ...dataValues, username: e.target.value })
+                                }
+                                placeholder="Enter your username"
+                                required
+                            />
                             {errors.username &&
                                 errors.username.map((error, i) => (
                                     <p className="error" key={i}>
@@ -138,7 +151,17 @@ export default function Register() {
 
                         <div>
                             <label htmlFor="email">Email</label>
-                            <input type="email" id="email" name="email" value={dataValues.email} onChange={(e) => setDataValues({ ...dataValues, email: e.target.value })} placeholder="Enter your email" required />
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value={dataValues.email}
+                                onChange={(e) =>
+                                    setDataValues({ ...dataValues, email: e.target.value })
+                                }
+                                placeholder="Enter your email"
+                                required
+                            />
                             {errors.email &&
                                 errors.email.map((error, i) => (
                                     <p className="error" key={i}>
@@ -149,7 +172,26 @@ export default function Register() {
 
                         <div>
                             <label htmlFor="password">Password</label>
-                            <input type="text" id="password" name="password" value={dataValues.password} onChange={(e) => setDataValues({ ...dataValues, password: e.target.value })} placeholder="Enter your password" required />
+                            <div className="password-field">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    id="password"
+                                    name="password"
+                                    value={dataValues.password}
+                                    onChange={(e) =>
+                                        setDataValues({ ...dataValues, password: e.target.value })
+                                    }
+                                    placeholder="Enter your password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="toggle-password-btn"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                >
+                                    {showPassword ? "Hide" : "See"}
+                                </button>
+                            </div>
                             {errors.password &&
                                 errors.password.map((error, i) => (
                                     <p className="error" key={i}>
@@ -160,7 +202,29 @@ export default function Register() {
 
                         <div>
                             <label htmlFor="retype_password">Retype Password</label>
-                            <input type="text" id="retype_password" name="retype_password" value={dataValues.retype_password} onChange={(e) => setDataValues({ ...dataValues, retype_password: e.target.value })} placeholder="Retype your password" required />
+                            <div className="password-field">
+                                <input
+                                    type={showRetypePassword ? "text" : "password"}
+                                    id="retype_password"
+                                    name="retype_password"
+                                    value={dataValues.retype_password}
+                                    onChange={(e) =>
+                                        setDataValues({
+                                            ...dataValues,
+                                            retype_password: e.target.value
+                                        })
+                                    }
+                                    placeholder="Retype your password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="toggle-password-btn"
+                                    onClick={() => setShowRetypePassword((prev) => !prev)}
+                                >
+                                    {showRetypePassword ? "Hide" : "See"}
+                                </button>
+                            </div>
                             {errors.retype_password &&
                                 errors.retype_password.map((error, i) => (
                                     <p className="error" key={i}>
@@ -176,11 +240,18 @@ export default function Register() {
                                         type="checkbox"
                                         name="termsAccepted"
                                         checked={dataValues.termsAccepted}
-                                        onChange={(e) => setDataValues({ ...dataValues, termsAccepted: e.target.checked })}
+                                        onChange={(e) =>
+                                            setDataValues({
+                                                ...dataValues,
+                                                termsAccepted: e.target.checked
+                                            })
+                                        }
                                     />
                                     <span className="checkmark"></span>
-                                    I agree to use this site only for lawful actions and I declare that all illegal or malicious actions done on this account are solely mine. StellSi is not responsable
-                                    for any of my actions in front of the law or any higher autority.
+                                    I agree to use this site only for lawful actions and I declare
+                                    that all illegal or malicious actions done on this account are
+                                    solely mine. StellSi is not responsable for any of my actions in
+                                    front of the law or any higher autority.
                                 </label>
                             </div>
                             {errors.termsAccepted &&
@@ -190,21 +261,30 @@ export default function Register() {
                                     </p>
                                 ))}
                         </div>
-                        {errors.call && <p className="error">{errors.call}</p>}
-                        {isLoading && <p className="center">Loading...</p>}
 
-                        <button onClick={(e) => {
-                            e.preventDefault();
-                            registerUser();
-                        }} className="default-glow">Register</button>
+                        {errors.call && <p className="error">{errors.call}</p>}
+                        {isLoading && (
+                            <div className="center" style={{ marginTop: "50px" }}>
+                                <Loading size="sm" />
+                            </div>
+                        )}
+
+                        <button
+                            type="submit"
+                            onClick={registerUser}
+                            className="default-glow"
+                        >
+                            Register
+                        </button>
 
                         <div className="userAuth">
-                            <button onClick={() => navigate("/login")}>Already have an account? Log in here</button>
+                            <button type="button" onClick={() => navigate("/login")}>
+                                Already have an account? Log in here
+                            </button>
                         </div>
-
                     </form>
                 )}
             </div>
         </div>
-    )
+    );
 }
