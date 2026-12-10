@@ -179,8 +179,6 @@ a.buttonMirorLink,
 .decoration {
   width: 100%;
   min-height: 100vh;
-  /* background: linear-gradient(rgba(10, 10, 20, 0.205), rgba(10, 10, 20, 0.74)),
-    url('./assets/ClipartKey_281300.png'); */
   background-color: #000;
   background-repeat: no-repeat;
   background-position: 50% 50%;
@@ -274,10 +272,11 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 .password-field input:hover + .toggle-password-btn,
-.password-field input:focus + .toggle-password-btn {
+.password-field input:focus + .toggle-password-btn,
+.password-field input:active + .toggle-password-btn,
+.password-field input:not(:placeholder-shown) + .toggle-password-btn {
     color: #000;
 }
-
 
 
 .cart input,
